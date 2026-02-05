@@ -26,6 +26,8 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "users",
     "patients",
+    "content",
+    "calculators",
 ]
 
 MIDDLEWARE = [
@@ -59,23 +61,32 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "backend.wsgi.application"
 
-POSTGRES_SCHEMA = os.getenv("POSTGRES_SCHEMA")
+USE_POSTGRES = os.getenv("USE_POSTGRES", "false").lower() == "true"
 
-db_options = {}
-if POSTGRES_SCHEMA:
-    db_options["options"] = f"-c search_path={POSTGRES_SCHEMA}"
+if USE_POSTGRES:
+    POSTGRES_SCHEMA = os.getenv("POSTGRES_SCHEMA")
+    db_options = {}
+    if POSTGRES_SCHEMA:
+        db_options["options"] = f"-c search_path={POSTGRES_SCHEMA}"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "users_db"),
-        "USER": os.getenv("POSTGRES_USER", "postgres"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "postgres"),
-        "HOST": os.getenv("POSTGRES_HOST", "localhost"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "OPTIONS": db_options,
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB", "users_db"),
+            "USER": os.getenv("POSTGRES_USER", "postgres"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", "postgres"),
+            "HOST": os.getenv("POSTGRES_HOST", "localhost"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            "OPTIONS": db_options,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
