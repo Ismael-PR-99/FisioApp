@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home.jsx";
+import Blog from "./pages/Blog.jsx";
+import ArticleDetail from "./pages/ArticleDetail.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Patients from "./pages/Patients.jsx";
@@ -29,6 +31,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<ArticleDetail />} />
       <Route path="/calculadoras" element={<Calculadoras />} />
       <Route path="/calculadoras/imc" element={<CalculadoraIMC />} />
       <Route path="/calculadoras/calorias" element={<CalculadoraCalorias />} />

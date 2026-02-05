@@ -12,18 +12,26 @@ export default function Home() {
     const fetchData = async () => {
       try {
         const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+        console.log("🔍 Fetching desde:", BASE_URL);
+        
         const [articlesRes, categoriesRes] = await Promise.all([
           fetch(`${BASE_URL}/api/articles/`),
           fetch(`${BASE_URL}/api/categories/`),
         ]);
         
+        console.log("📡 Articles Response Status:", articlesRes.status);
+        console.log("📡 Categories Response Status:", categoriesRes.status);
+        
         const articlesData = await articlesRes.json();
         const categoriesData = await categoriesRes.json();
+        
+        console.log("📰 Artículos recibidos:", articlesData.length, articlesData);
+        console.log("📚 Categorías recibidas:", categoriesData.length, categoriesData);
         
         setArticles(articlesData.slice(0, 6));
         setCategories(categoriesData);
       } catch (error) {
-        console.error("Error cargando datos:", error);
+        console.error("❌ Error cargando datos:", error);
       } finally {
         setLoading(false);
       }
@@ -108,6 +116,10 @@ export default function Home() {
                 <div className="h-3 bg-slate-200 rounded w-5/6"></div>
               </div>
             ))}
+          </div>
+        ) : articles.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-slate-500">No hay artículos disponibles en este momento.</p>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
