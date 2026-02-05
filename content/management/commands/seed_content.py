@@ -80,7 +80,7 @@ class Command(BaseCommand):
                     "category": category,
                     "author": doctor,
                     "reviewed_by": doctor,
-                    "is_published": True,
+                    "status": "published",
                     "is_verified": True,
                     "published_at": datetime.now(timezone.utc),
                 }

@@ -41,32 +41,82 @@ class Tag(models.Model):
 
 
 class Article(models.Model):
-    title = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=250, unique=True, blank=True)
-    content = models.TextField()
-    excerpt = models.TextField(max_length=500, help_text="Resumen breve del artículo")
-    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="articles")
-    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name="articles")
-    tags = models.ManyToManyField(Tag, related_name="articles", blank=True)
+    STATUS_CHOICES = [
+        ('draft', 'Borrador'),
+        ('published', 'Publicado'),
+    ]
     
-    is_published = models.BooleanField(default=False)
-    is_verified = models.BooleanField(default=False, help_text="Verificado por profesional")
-    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_articles")
+    title = models.CharField(max_length=200, verbose_name="Título")
+    slug = models.SlugField(max_length=250, unique=True, blank=True, verbose_name="URL amigable")
+    content = models.TextField(verbose_name="Contenido")
+    excerpt = models.TextField(max_length=500, help_text="Resumen breve del artículo", verbose_name="Extracto")
     
-    image_url = models.URLField(blank=True, null=True)
-    source_url = models.URLField(blank=True, null=True, help_text="Fuente de referencia")
+    # Imagen destacada (archivo local)
+    featured_image = models.ImageField(
+        upload_to='articles/%Y/%m/',
+        blank=True,
+        null=True,
+        verbose_name="Imagen destacada",
+        help_text="Imagen principal del artículo"
+    )
     
-    views_count = models.PositiveIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    published_at = models.DateTimeField(null=True, blank=True)
+    author = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="articles",
+        verbose_name="Autor"
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="articles",
+        verbose_name="Categoría"
+    )
+    tags = models.ManyToManyField(Tag, related_name="articles", blank=True, verbose_name="Etiquetas")
+    
+    # Estado del artículo (reemplaza is_published)
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='draft',
+        verbose_name="Estado"
+    )
+    
+    is_verified = models.BooleanField(
+        default=False,
+        help_text="Verificado por profesional",
+        verbose_name="Verificado"
+    )
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_articles",
+        verbose_name="Revisado por"
+    )
+    
+    source_url = models.URLField(blank=True, null=True, help_text="Fuente de referencia", verbose_name="Fuente")
+    
+    views_count = models.PositiveIntegerField(default=0, verbose_name="Vistas")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Creado")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Actualizado")
+    published_at = models.DateTimeField(null=True, blank=True, verbose_name="Fecha de publicación")
 
     class Meta:
         ordering = ["-published_at", "-created_at"]
+        verbose_name = "Artículo"
+        verbose_name_plural = "Artículos"
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)
+        # Si se publica y no tiene fecha de publicación, asignarla
+        if self.status == 'published' and not self.published_at:
+            from django.utils import timezone
+            self.published_at = timezone.now()
         super().save(*args, **kwargs)
 
     def __str__(self):

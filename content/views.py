@@ -24,7 +24,8 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
 
     def get_queryset(self):
-        queryset = Article.objects.filter(is_published=True).select_related(
+        # Solo mostrar artículos publicados (status='published')
+        queryset = Article.objects.filter(status='published').select_related(
             "author", "category", "reviewed_by"
         ).prefetch_related("tags")
         

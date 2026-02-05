@@ -21,7 +21,7 @@ export default function Login() {
     try {
       const data = await login(email, password);
       setToken(data.access);
-      navigate("/");
+      navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Credenciales inválidas");
     } finally {
